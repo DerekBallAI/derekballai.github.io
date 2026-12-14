@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Name That Note - Derek Ball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Music&display=block" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
 
@@ -543,10 +546,11 @@ function drawStaff(clef, notes) {
     svg("line", { x1: 10, x2: 290, y1: BOTTOM_Y - i * 20, y2: BOTTOM_Y - i * 20, stroke: "#3b2a5c", "stroke-width": 2 });
   }
 
+  // Clef symbol, drawn with the Noto Music web font so it looks the same on every computer
   if (clef === "treble") {
-    svg("text", { x: 14, y: 152, "font-size": 92, fill: "#3b2a5c", "font-family": "Apple Symbols, Segoe UI Symbol, Noto Music, serif" }, "𝄞");
+    svg("text", { x: 14, y: 152, "font-size": 92, fill: "#3b2a5c", "font-family": "'Noto Music', serif" }, "𝄞");
   } else {
-    svg("text", { x: 16, y: 118, "font-size": 62, fill: "#3b2a5c", "font-family": "Apple Symbols, Segoe UI Symbol, Noto Music, serif" }, "𝄢");
+    svg("text", { x: 16, y: 118, "font-size": 62, fill: "#3b2a5c", "font-family": "'Noto Music', serif" }, "𝄢");
   }
 
   const x = 175;
@@ -816,6 +820,15 @@ $("hintBtn").onclick = () => {
 buildKeyboard();
 fillLevels();
 resetGame();
+
+// Redraw the staff once the music font has finished loading
+if (document.fonts && document.fonts.load) {
+  document.fonts.load("92px 'Noto Music'", "𝄞").then(() => {
+    if (!question) return;
+    if (mode === "notes") drawStaff(question.clef, [{ d: question.d, acc: question.acc }]);
+    else drawStaff("treble", chordStaffNotes(question.tones));
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>
