@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Name That Note - Derek Ball</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #f3ecff;
+    background: radial-gradient(circle at 50% 0%, #3d2470 0%, #1c1033 55%, #120a22 100%);
+  }
+
+  a { color: #d7b8ff; }
+
+  .wrap {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 18px 20px 40px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    text-align: center;
+    font-size: 2.6em;
+    margin: 10px 0 2px;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #e0c3ff, #b66dff, #e0c3ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .tagline {
+    text-align: center;
+    color: #bda6e0;
+    margin: 0 0 18px;
+    font-style: italic;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .tabs {
+    display: inline-flex;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    padding: 4px;
+  }
+
+  .tabs button {
+    border: 0;
+    background: transparent;
+    color: #d9c8f5;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .tabs button.active {
+    background: linear-gradient(135deg, #9b5de5, #7b2cbf);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(155, 93, 229, 0.6);
+  }
+
+  select, .btn {
+    font-size: 15px;
+    border-radius: 10px;
+    border: 1px solid #6a4a9c;
+    background: #2a1a4a;
+    color: #f3ecff;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #b66dff, #7b2cbf);
+    border-color: #c89bff;
+    font-weight: bold;
+  }
+
+  .btn:hover, select:hover { filter: brightness(1.15); }
+
+  label.toggle {
+    font-size: 14px;
+    color: #d9c8f5;
+    cursor: pointer;
+  }
+
+  /* Stats */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .stat {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(200,155,255,0.25);
+    border-radius: 12px;
+    padding: 8px 18px;
+    text-align: center;
+    min-width: 96px;
+  }
+
+  .stat .num {
+    font-size: 26px;
+    font-weight: bold;
+    color: #e0c3ff;
+  }
+
+  .stat .lbl {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #a98fd1;
+  }
+
+  /* Question card */
+  .card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    background: #fbf8ff;
+    color: #241640;
+    border-radius: 16px;
+    padding: 14px 24px;
+    margin: 0 auto 14px;
+    max-width: 720px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+  }
+
+  .prompt {
+    text-align: center;
+    min-width: 230px;
+  }
+
+  .prompt .ask {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #7b5aa6;
+  }
+
+  .prompt .big {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    font-weight: bold;
+    color: #5a189a;
+    margin: 4px 0;
+  }
+
+  .prompt .hint {
+    font-size: 14px;
+    color: #6d5a8a;
+    min-height: 20px;
+  }
+
+  .chord-actions { margin-top: 8px; display: none; gap: 8px; justify-content: center; }
+  .chord-actions .btn { background: #efe4ff; color: #4a1d80; border-color: #c9a8f2; font-size: 13px; padding: 6px 10px; }
+
+  .feedback {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    min-height: 28px;
+    margin-bottom: 14px;
+  }
+  .feedback.good { color: #c9f7d2; }
+  .feedback.bad  { color: #ffb3c7; }
+
+  /* Piano */
+  .piano-case {
+    background: linear-gradient(180deg, #2b2233 0%, #0d0a12 100%);
+    border-radius: 18px;
+    padding: 16px 16px 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+
+  .piano-brand {
+    text-align: center;
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: #c9a8f2;
+    letter-spacing: 4px;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .felt {
+    height: 8px;
+    background: linear-gradient(180deg, #7b2cbf, #4a1d80);
+    border-radius: 3px 3px 0 0;
+  }
+
+  .keyboard {
+    position: relative;
+    display: flex;
+    height: 230px;
+    user-select: none;
+  }
+
+  .white {
+    flex: 1;
+    position: relative;
+    background: linear-gradient(180deg, #ffffff 0%, #f1ecf6 85%, #ddd3ea 100%);
+    border: 1px solid #b9aecb;
+    border-top: 0;
+    border-radius: 0 0 7px 7px;
+    cursor: pointer;
+    box-shadow: inset 0 -6px 0 rgba(0,0,0,0.06);
+    transition: background 0.08s, transform 0.08s;
+  }
+
+  .white:hover { background: linear-gradient(180deg, #ffffff 0%, #f3e9ff 100%); }
+
+  .black {
+    position: absolute;
+    top: 0;
+    height: 62%;
+    z-index: 2;
+    background: linear-gradient(180deg, #3a3340 0%, #121015 70%, #000 100%);
+    border-radius: 0 0 5px 5px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.55), inset 0 2px 1px rgba(255,255,255,0.18);
+    transition: background 0.08s, transform 0.08s;
+  }
+
+  .black:hover { background: linear-gradient(180deg, #4b3f5a 0%, #1d1625 100%); }
+
+  /* Purple when pressed or selected */
+  .white.pressed, .white.selected {
+    background: linear-gradient(180deg, #e7d2ff 0%, #b66dff 70%, #9b5de5 100%);
+    transform: translateY(2px);
+    box-shadow: 0 0 18px rgba(182, 109, 255, 0.8);
+  }
+
+  .black.pressed, .black.selected {
+    background: linear-gradient(180deg, #c18bff 0%, #7b2cbf 80%, #5a189a 100%);
+    transform: translateY(2px);
+    box-shadow: 0 0 16px rgba(182, 109, 255, 0.9);
+  }
+
+  .wrong { animation: shake 0.35s; background: linear-gradient(180deg, #ffd6e0, #ff7aa2) !important; }
+
+  .reveal { animation: pulse 0.9s ease-in-out 2; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(182,109,255,0); }
+    50% { box-shadow: 0 0 26px 6px rgba(182,109,255,1); }
+  }
+
+  .key-label {
+    position: absolute;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: #7b5aa6;
+    font-weight: bold;
+    pointer-events: none;
+  }
+
+  .black .key-label { color: #d7b8ff; font-size: 10px; bottom: 8px; }
+
+  /* Game-over overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 5, 20, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .overlay .box {
+    background: #fbf8ff;
+    color: #241640;
+    border-radius: 18px;
+    padding: 30px 40px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+
+  .overlay h2 { font-family: Georgia, serif; color: #5a189a; margin-top: 0; }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 13px;
+    color: #a98fd1;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a href="scratch.html">&larr; Back to my piano page</a>
+    <span style="color:#a98fd1">Made by Derek Ball</span>
+  </div>
+
+  <h1>Name That Note</h1>
+  <p class="tagline">See the note. Find the key. Build the chord.</p>
+
+  <div class="controls">
+    <div class="tabs">
+      <button id="tabNotes" class="active">Notes</button>
+      <button id="tabChords">Chords</button>
+    </div>
+    <select id="level" aria-label="Level"></select>
+    <button class="btn btn-primary" id="startBtn">Start 60-second challenge</button>
+    <label class="toggle"><input type="checkbox" id="labels"> Show all key names</label>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="score">0</div><div class="lbl">Score</div></div>
+    <div class="stat"><div class="num" id="streak">0</div><div class="lbl">Streak</div></div>
+    <div class="stat"><div class="num" id="best">0</div><div class="lbl">Best Score</div></div>
+    <div class="stat"><div class="num" id="timer">--</div><div class="lbl">Time</div></div>
+  </div>
+
+  <div class="card">
+    <svg id="staff" width="300" height="200" viewBox="0 0 300 200" aria-label="Music staff"></svg>
+    <div class="prompt">
+      <div class="ask" id="ask">Click the key for this note</div>
+      <div class="big" id="big">&nbsp;</div>
+      <div class="hint" id="hint"></div>
+      <div class="chord-actions" id="chordActions">
+        <button class="btn" id="hintBtn">Show hint</button>
+        <button class="btn" id="clearBtn">Clear keys</button>
+        <button class="btn" id="skipBtn">Skip</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <div class="piano-case">
+    <div class="piano-brand">D E R E K &nbsp; B A L L</div>
+    <div class="felt"></div>
+    <div class="keyboard" id="keyboard"></div>
+  </div>
+
+  <p class="footer-note">Tip: middle C is labeled C4. Turn on sound for the full experience.</p>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="box">
+    <h2>Time's up!</h2>
+    <p style="font-size:20px">You scored <strong id="finalScore">0</strong></p>
+    <p id="finalBest"></p>
+    <button class="btn btn-primary" id="againBtn">Play again</button>
+  </div>
+</div>
+
+<script>
+// ---------- Music basics ----------
+const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+const LETTER_SEMIS = [0, 2, 4, 5, 7, 9, 11];
+const LOW = 48;   // C3
+const HIGH = 83;  // B5
+const SHARP = "♯", FLAT = "♭";
+const SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+function pretty(name) { return name.replace("#", SHARP).replace("b", FLAT); }
+function midiName(m) { return pretty(SHARP_NAMES[m % 12]) + (Math.floor(m / 12) - 1); }
+function isBlack(m) { return [1, 3, 6, 8, 10].includes(m % 12); }
+
+// "diatonic number": counts white-note steps, used for staff position
+function diaToMidi(d) {
+  const octave = Math.floor(d / 7), idx = d % 7;
+  return 12 * (octave + 1) + LETTER_SEMIS[idx];
+}
+function diaName(d) { return LETTERS[d % 7] + Math.floor(d / 7); }
+
+// Pitch class from a spelled name like "F#", "Bb", "C"
+function pcOf(name) {
+  let pc = LETTER_SEMIS[LETTERS.indexOf(name[0])];
+  if (name.includes("#")) pc += 1;
+  if (name.includes("b")) pc -= 1;
+  return (pc + 12) % 12;
+}
+
+// ---------- Chords ----------
+const MAJOR = {
+  "C": ["C","E","G"], "G": ["G","B","D"], "D": ["D","F#","A"], "A": ["A","C#","E"],
+  "E": ["E","G#","B"], "B": ["B","D#","F#"], "F": ["F","A","C"], "Bb": ["Bb","D","F"],
+  "Eb": ["Eb","G","Bb"], "Ab": ["Ab","C","Eb"], "Db": ["Db","F","Ab"], "F#": ["F#","A#","C#"]
+};
+const MINOR = {
+  "A": ["A","C","E"], "E": ["E","G","B"], "D": ["D","F","A"], "B": ["B","D","F#"],
+  "F#": ["F#","A","C#"], "C#": ["C#","E","G#"], "G": ["G","Bb","D"], "C": ["C","Eb","G"],
+  "F": ["F","Ab","C"], "Bb": ["Bb","Db","F"], "Eb": ["Eb","Gb","Bb"], "G#": ["G#","B","D#"]
+};
+
+const LEVELS = {
+  notes: [
+    { name: "Level 1: Treble clef" },
+    { name: "Level 2: Bass clef" },
+    { name: "Level 3: Both clefs" },
+    { name: "Level 4: Sharps & flats" }
+  ],
+  chords: [
+    { name: "Easy: C, F, G major + A, D, E minor" },
+    { name: "Medium: all 12 major chords" },
+    { name: "Hard: all major + minor chords" }
+  ]
+};
+
+// ---------- Sound (Web Audio piano-like tone) ----------
+let audio = null;
+function playMidi(m, when = 0) {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    const t = audio.currentTime + when;
+    const f = 440 * Math.pow(2, (m - 69) / 12);
+    const out = audio.createGain();
+    const filter = audio.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = Math.min(6000, f * 8);
+    out.connect(filter);
+    filter.connect(audio.destination);
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.35, t + 0.008);
+    out.gain.exponentialRampToValueAtTime(0.12, t + 0.3);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+    [[1, "triangle", 0.6], [2, "sine", 0.25], [3, "sine", 0.08], [4, "sine", 0.04]].forEach(([mult, type, vol]) => {
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = type;
+      o.frequency.value = f * mult;
+      g.gain.value = vol;
+      o.connect(g); g.connect(out);
+      o.start(t); o.stop(t + 1.9);
+    });
+  } catch (e) { /* sound not available */ }
+}
+
+// ---------- Keyboard ----------
+const keyboard = document.getElementById("keyboard");
+const keyEls = {};
+const whiteCount = [...Array(HIGH - LOW + 1).keys()].map(i => i + LOW).filter(m => !isBlack(m)).length;
+
+function buildKeyboard() {
+  let whiteIndex = 0;
+  const w = 100 / whiteCount;
+  for (let m = LOW; m <= HIGH; m++) {
+    const el = document.createElement("div");
+    el.dataset.midi = m;
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", midiName(m));
+    const label = document.createElement("span");
+    label.className = "key-label";
+    label.textContent = midiName(m);
+    el.appendChild(label);
+    if (isBlack(m)) {
+      el.className = "black";
+      el.style.width = (w * 0.6) + "%";
+      el.style.left = (whiteIndex * w - w * 0.3) + "%";
+    } else {
+      el.className = "white";
+      whiteIndex++;
+    }
+    el.addEventListener("mousedown", e => { e.preventDefault(); onKey(m); });
+    el.addEventListener("touchstart", e => { e.preventDefault(); onKey(m); }, { passive: false });
+    keyboard.appendChild(el);
+    keyEls[m] = el;
+  }
+  updateLabels();
+}
+
+function updateLabels() {
+  const all = document.getElementById("labels").checked;
+  for (const m in keyEls) {
+    const label = keyEls[m].querySelector(".key-label");
+    const show = all || (Number(m) % 12 === 0);
+    label.style.display = show ? "block" : "none";
+  }
+}
+
+function flash(m, cls, ms) {
+  const el = keyEls[m];
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), ms);
+}
+
+// ---------- Staff drawing ----------
+const staff = document.getElementById("staff");
+const NS = "http://www.w3.org/2000/svg";
+const STEP = 10;           // pixels per diatonic step
+const BOTTOM_Y = 140;      // y of the bottom staff line
+const BOTTOM_LINE = { treble: 30, bass: 18 };  // E4 and G2
+
+function svg(tag, attrs, text) {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text) el.textContent = text;
+  staff.appendChild(el);
+  return el;
+}
+
+function drawStaff(clef, notes) {
+  staff.innerHTML = "";
+  const bottom = BOTTOM_LINE[clef];
+  const yOf = d => BOTTOM_Y - (d - bottom) * STEP;
+
+  for (let i = 0; i < 5; i++) {
+    svg("line", { x1: 10, x2: 290, y1: BOTTOM_Y - i * 20, y2: BOTTOM_Y - i * 20, stroke: "#3b2a5c", "stroke-width": 2 });
+  }
+
+  if (clef === "treble") {
+    svg("text", { x: 14, y: 152, "font-size": 92, fill: "#3b2a5c", "font-family": "Apple Symbols, Segoe UI Symbol, Noto Music, serif" }, "𝄞");
+  } else {
+    svg("text", { x: 16, y: 118, "font-size": 62, fill: "#3b2a5c", "font-family": "Apple Symbols, Segoe UI Symbol, Noto Music, serif" }, "𝄢");
+  }
+
+  const x = 175;
+  notes.forEach(n => {
+    const top = bottom + 8;
+    if (n.d < bottom) {
+      for (let l = bottom - 2; l >= n.d; l -= 2) {
+        svg("line", { x1: x - 20, x2: x + 20, y1: yOf(l), y2: yOf(l), stroke: "#3b2a5c", "stroke-width": 2 });
+      }
+    }
+    if (n.d > top) {
+      for (let l = top + 2; l <= n.d; l += 2) {
+        svg("line", { x1: x - 20, x2: x + 20, y1: yOf(l), y2: yOf(l), stroke: "#3b2a5c", "stroke-width": 2 });
+      }
+    }
+    svg("ellipse", { cx: x, cy: yOf(n.d), rx: 12, ry: 8.5, fill: "#5a189a", transform: `rotate(-20 ${x} ${yOf(n.d)})` });
+    if (n.acc) {
+      svg("text", { x: x - 38, y: yOf(n.d) + 9, "font-size": 28, fill: "#5a189a", "font-family": "Georgia, serif" }, n.acc === "#" ? SHARP : FLAT);
+    }
+  });
+}
+
+// ---------- Game state ----------
+let mode = "notes";
+let level = 0;
+let score = 0, streak = 0;
+let question = null;
+let tries = 0;
+let selected = new Set();
+let locked = false;
+let timeLeft = 0, timerId = null;
+
+const $ = id => document.getElementById(id);
+
+function bestKey() { return "ntn-best-" + mode + "-" + level; }
+function getBest() { try { return Number(localStorage.getItem(bestKey())) || 0; } catch (e) { return 0; } }
+function setBest(v) { try { localStorage.setItem(bestKey(), v); } catch (e) {} }
+
+function updateStats() {
+  $("score").textContent = score;
+  $("streak").textContent = streak;
+  $("best").textContent = getBest();
+  $("timer").textContent = timerId ? timeLeft : "--";
+}
+
+function setFeedback(text, kind) {
+  const f = $("feedback");
+  f.textContent = text;
+  f.className = "feedback " + (kind || "");
+}
+
+function fillLevels() {
+  const sel = $("level");
+  sel.innerHTML = "";
+  LEVELS[mode].forEach((l, i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = l.name;
+    sel.appendChild(o);
+  });
+  level = 0;
+}
+
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+// ----- Note questions -----
+function newNoteQuestion() {
+  let clef = level === 0 ? "treble" : level === 1 ? "bass" : rand(["treble", "bass"]);
+  let q;
+  do {
+    const d = clef === "treble" ? randInt(28, 40) : randInt(21, 30);  // C4-A5 or C3-E4
+    let midi = diaToMidi(d), acc = null;
+    if (level === 3 && Math.random() < 0.6) {
+      const idx = d % 7, options = [];
+      if (idx !== 2 && idx !== 6) options.push("#");   // no E# or B#
+      if (idx !== 0 && idx !== 3) options.push("b");   // no Cb or Fb
+      acc = rand(options);
+      midi += acc === "#" ? 1 : -1;
+    }
+    q = { clef, d, acc, midi, label: LETTERS[d % 7] + (acc ? (acc === "#" ? SHARP : FLAT) : "") + Math.floor(d / 7) };
+  } while ((question && q.midi === question.midi) || q.midi < LOW || q.midi > HIGH);
+  return q;
+}
+
+// ----- Chord questions -----
+function newChordQuestion() {
+  let pool = [];
+  if (level === 0) {
+    pool = [["C","major"],["F","major"],["G","major"],["A","minor"],["D","minor"],["E","minor"]];
+  } else {
+    Object.keys(MAJOR).forEach(r => pool.push([r, "major"]));
+    if (level === 2) Object.keys(MINOR).forEach(r => pool.push([r, "minor"]));
+  }
+  let q;
+  do {
+    const [root, quality] = rand(pool);
+    const tones = (quality === "major" ? MAJOR : MINOR)[root];
+    q = { root, quality, tones, pcs: new Set(tones.map(pcOf)), label: pretty(root) + " " + quality };
+  } while (question && question.label === q.label);
+  return q;
+}
+
+// Draw a chord as stacked notes on the treble staff (root in octave 4)
+function chordStaffNotes(tones) {
+  const rootIdx = LETTERS.indexOf(tones[0][0]);
+  const base = 4 * 7 + rootIdx;
+  return tones.map((t, i) => ({ d: base + i * 2, acc: t.length > 1 ? t[1] : null }));
+}
+
+function nextQuestion() {
+  tries = 0;
+  locked = false;
+  clearSelection();
+  $("hint").textContent = "";
+  if (mode === "notes") {
+    question = newNoteQuestion();
+    drawStaff(question.clef, [{ d: question.d, acc: question.acc }]);
+    $("ask").textContent = "Click the key for this note";
+    $("big").textContent = question.clef === "treble" ? "Treble clef" : "Bass clef";
+    $("chordActions").style.display = "none";
+  } else {
+    question = newChordQuestion();
+    drawStaff("treble", chordStaffNotes(question.tones));
+    $("ask").textContent = "Build this chord (any octave)";
+    $("big").textContent = question.label;
+    $("chordActions").style.display = "flex";
+  }
+}
+
+function clearSelection() {
+  selected.forEach(m => keyEls[m] && keyEls[m].classList.remove("selected"));
+  selected.clear();
+}
+
+// ----- Answer handling -----
+function correct(points, message) {
+  score += points;
+  streak += 1;
+  if (streak > 0 && streak % 5 === 0) {
+    score += 2;
+    message += "  " + streak + " in a row! +2 bonus";
+  }
+  setFeedback(message, "good");
+  updateStats();
+  locked = true;
+  setTimeout(nextQuestion, 900);
+}
+
+function onKey(m) {
+  playMidi(m);
+  if (locked || !question) { flash(m, "pressed", 220); return; }
+
+  if (mode === "notes") {
+    flash(m, "pressed", 300);
+    if (m === question.midi) {
+      correct(1, "Correct! That's " + question.label + ".");
+    } else {
+      streak = 0;
+      tries++;
+      flash(m, "wrong", 400);
+      updateStats();
+      if (tries >= 2) {
+        setFeedback("The answer was " + question.label + ". Watch the glowing key.", "bad");
+        locked = true;
+        flash(question.midi, "reveal", 1800);
+        keyEls[question.midi].classList.add("selected");
+        setTimeout(() => { keyEls[question.midi].classList.remove("selected"); nextQuestion(); }, 1900);
+      } else {
+        setFeedback("Not quite, that was " + midiName(m) + ". Try again!", "bad");
+      }
+    }
+  } else {
+    // Chord mode: click to select or unselect keys
+    if (selected.has(m)) {
+      selected.delete(m);
+      keyEls[m].classList.remove("selected");
+      return;
+    }
+    selected.add(m);
+    keyEls[m].classList.add("selected");
+    if (selected.size === 3) checkChord();
+  }
+}
+
+function checkChord() {
+  const pcs = new Set([...selected].map(m => m % 12));
+  const ok = pcs.size === 3 && [...question.pcs].every(pc => pcs.has(pc));
+  if (ok) {
+    const sorted = [...selected].sort((a, b) => a - b);
+    sorted.forEach((m, i) => playMidi(m, 0.12 + i * 0.12));
+    correct(2, "Beautiful! " + question.label + " = " + question.tones.map(pretty).join(" - "));
+  } else {
+    streak = 0;
+    updateStats();
+    const chosen = [...selected].sort((a, b) => a - b).map(midiName).join(", ");
+    [...selected].forEach(m => flash(m, "wrong", 400));
+    setFeedback("Not quite. You played " + chosen + ". Try again!", "bad");
+    locked = true;
+    setTimeout(() => { clearSelection(); locked = false; }, 700);
+  }
+}
+
+// ---------- Timed challenge ----------
+function startChallenge() {
+  score = 0; streak = 0;
+  timeLeft = 60;
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    timeLeft--;
+    updateStats();
+    if (timeLeft <= 0) endChallenge();
+  }, 1000);
+  $("startBtn").textContent = "Restart challenge";
+  setFeedback("Go! You have 60 seconds.", "good");
+  updateStats();
+  nextQuestion();
+}
+
+function endChallenge() {
+  clearInterval(timerId);
+  timerId = null;
+  locked = true;
+  const prevBest = getBest();
+  if (score > prevBest) setBest(score);
+  $("finalScore").textContent = score;
+  $("finalBest").textContent = score > prevBest ? "New best score!" : "Best score: " + prevBest;
+  $("overlay").style.display = "flex";
+  $("startBtn").textContent = "Start 60-second challenge";
+  updateStats();
+}
+
+function resetGame() {
+  clearInterval(timerId);
+  timerId = null;
+  score = 0; streak = 0;
+  question = null;
+  setFeedback("", "");
+  updateStats();
+  nextQuestion();
+}
+
+// ---------- Wire up controls ----------
+$("tabNotes").onclick = () => {
+  mode = "notes";
+  $("tabNotes").classList.add("active");
+  $("tabChords").classList.remove("active");
+  fillLevels(); resetGame();
+};
+$("tabChords").onclick = () => {
+  mode = "chords";
+  $("tabChords").classList.add("active");
+  $("tabNotes").classList.remove("active");
+  fillLevels(); resetGame();
+};
+$("level").onchange = e => { level = Number(e.target.value); resetGame(); };
+$("startBtn").onclick = startChallenge;
+$("againBtn").onclick = () => { $("overlay").style.display = "none"; startChallenge(); };
+$("labels").onchange = updateLabels;
+$("clearBtn").onclick = clearSelection;
+$("skipBtn").onclick = () => { streak = 0; updateStats(); setFeedback("Skipped: it was " + question.tones.map(pretty).join(" - "), "bad"); nextQuestion(); };
+$("hintBtn").onclick = () => {
+  $("hint").textContent = question.quality === "major"
+    ? "Root, then up 4 half steps, then up 3 more. Starts on " + pretty(question.root) + "."
+    : "Root, then up 3 half steps, then up 4 more. Starts on " + pretty(question.root) + ".";
+};
+
+buildKeyboard();
+fillLevels();
+resetGame();
+</script>
+</body>
+</html>
