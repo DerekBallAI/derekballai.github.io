@@ -2,8 +2,8 @@
 
 /* Page background and default font */
 body {
-    background-color: #f7f1e3;
-    color: #2b2420;
+    background-color: #f6f1fb;
+    color: #240046;
     font-family: "Helvetica Neue", Arial, sans-serif;
     line-height: 1.6;
     margin: 0;
@@ -12,12 +12,12 @@ body {
 /* Headings use a classic serif font */
 h1, h2, h3 {
     font-family: Georgia, "Times New Roman", serif;
-    color: #5c1f2b;
+    color: #7b2cbf;
 }
 
 /* Top banner */
 .header {
-    background-color: #2b2420;
+    background-color: #240046;
     color: #fbf8f1;
     text-align: center;
     padding: 40px 20px 30px;
@@ -47,7 +47,7 @@ h1, h2, h3 {
 
 /* Navigation bar */
 .nav {
-    background-color: #5c1f2b;
+    background-color: #7b2cbf;
     text-align: center;
     padding: 12px;
 }
@@ -63,7 +63,7 @@ h1, h2, h3 {
 
 /* Links in the main content (like "Back to top") match the theme */
 .content a {
-    color: #5c1f2b;
+    color: #7b2cbf;
 }
 
 /* Smaller padding on phones */
@@ -87,14 +87,14 @@ h1, h2, h3 {
 /* Each content block is a simple white card */
 .section {
     background-color: #ffffff;
-    border: 1px solid #ebe3d3;
+    border: 1px solid #e4d7f5;
     border-radius: 10px;
     padding: 24px 32px;
     margin: 24px 0;
 }
 
 .section a {
-    color: #5c1f2b;
+    color: #7b2cbf;
 }
 
 .piano-photo {
@@ -150,7 +150,7 @@ ol ul li {
 }
 
 .footer {
-    background-color: #2b2420;
+    background-color: #240046;
     color: #d9c9a8;
     text-align: center;
     padding: 20px;
