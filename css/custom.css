@@ -1,0 +1,64 @@
+/* custom.css - my own changes to the Bootstrap résumé theme (Custom CSS 1)
+   Loaded after styles.css so these rules win. Switches the theme from orange
+   to purple so it matches my piano page and game. */
+
+:root {
+    --bs-primary: #7b2cbf;
+    --bs-primary-rgb: 123, 44, 191;
+    --bs-link-color: #7b2cbf;
+    --bs-link-hover-color: #5a189a;
+}
+
+/* Purple gradient sidebar instead of solid orange */
+.bg-primary {
+    background: linear-gradient(180deg, #7b2cbf 0%, #3c096c 100%) !important;
+}
+
+/* My name in the sidebar */
+#sideNav .navbar-brand {
+    font-family: "Saira Extra Condensed", sans-serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #ffffff;
+}
+
+/* Sidebar links */
+#sideNav .navbar-nav .nav-item .nav-link {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+#sideNav .navbar-nav .nav-item .nav-link:hover,
+#sideNav .navbar-nav .nav-item .nav-link.active {
+    color: #ffffff;
+}
+
+/* Links in the page body */
+a {
+    color: #7b2cbf;
+}
+
+a:hover {
+    color: #5a189a;
+}
+
+/* Social icon turns purple on hover */
+.social-icons .social-icon:hover {
+    background-color: #9b5de5;
+}
+
+/* Skill icons get a purple hover effect */
+.dev-icons .list-inline-item {
+    color: #495057;
+    transition: color 0.2s;
+}
+
+.dev-icons .list-inline-item:hover {
+    color: #9b5de5;
+}
+
+/* Softer purple dividers between sections */
+hr {
+    border-color: #d9c8f5;
+    opacity: 1;
+}
