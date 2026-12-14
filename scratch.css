@@ -79,7 +79,7 @@ h1, h2, h3 {
 
 /* Main content column */
 .content {
-    max-width: 940px;
+    max-width: 1000px;
     margin: 0 auto;
     padding: 20px;
 }
@@ -122,15 +122,15 @@ h1, h2, h3 {
     border-radius: 6px;
 }
 
-/* Tableau dashboard is 800 x 800; scrolls sideways only on small screens */
+/* Tableau dashboard (800 x 800 plus padding); scrolls sideways only on small screens */
 .tableau-wrapper {
     overflow-x: auto;
 }
 
 .tableau-frame {
     display: block;
-    width: 800px;
-    height: 820px;
+    width: 860px;
+    height: 860px;
     margin: 0 auto;
     border: 0;
 }
