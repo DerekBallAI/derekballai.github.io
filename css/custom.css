@@ -47,14 +47,28 @@ a:hover {
     background-color: #9b5de5;
 }
 
-/* Skill icons get a purple hover effect */
+/* Skill icons: purple, with a label underneath, and no hover effect
+   (they are a list of tools, not buttons) */
 .dev-icons .list-inline-item {
-    color: #495057;
-    transition: color 0.2s;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    color: #7b2cbf;
+    margin-right: 2rem;
+    cursor: default;
 }
 
 .dev-icons .list-inline-item:hover {
-    color: #9b5de5;
+    color: #7b2cbf;
+}
+
+.tool-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #495057;
+    margin-top: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
 /* Softer purple dividers between sections */
