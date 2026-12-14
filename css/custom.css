@@ -71,6 +71,12 @@ a:hover {
     letter-spacing: 1px;
 }
 
+/* Slightly darker body text so it is easier to read */
+.resume-section p,
+.resume-section .fa-ul li {
+    color: #495057;
+}
+
 /* Softer purple dividers between sections */
 hr {
     border-color: #d9c8f5;
